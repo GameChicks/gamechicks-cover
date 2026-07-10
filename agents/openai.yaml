@@ -1,0 +1,4 @@
+interface:
+  display_name: "GameChicks-cover"
+  short_description: "游戏鸡频道数码评测、摄影摄像与校园技术项目封面生成流程"
+  default_prompt: "Use $gamechicks-cover to create GameChicks-style Bilibili and short-form covers from a review draft and product images."

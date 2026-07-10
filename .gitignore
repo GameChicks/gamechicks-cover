@@ -1,0 +1,15 @@
+# Local project notes and generated outputs
+agent.md
+runs/
+generated/
+outputs/
+dist/
+
+# Private or rights-sensitive visual reference material
+GameChicks-high-design-cover-refs/
+
+# Local/system noise and secrets
+Thumbs.db
+.DS_Store
+.env
+.env.*
