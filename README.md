@@ -82,7 +82,10 @@ ffprobe -version
 
 - Windows：从 [FFmpeg 官方下载页](https://ffmpeg.org/download.html) 进入 Windows builds，解压后将 `bin` 目录加入 `PATH`。
 - macOS：使用 Homebrew 执行 `brew install ffmpeg`。
-- Ubuntu / Debian：执行 `sudo apt update && sudo apt install ffmpeg`。
+- Ubuntu / Debian：如已确认系统当前的软件包索引可用，仅执行 `sudo apt install ffmpeg`。
+
+> [!NOTE]
+> 文档不会默认要求执行 `apt update`、`apt upgrade` 或其他全局系统更新。`sudo apt install ffmpeg` 本身仍会安装 FFmpeg 及其必要依赖，需要管理员权限；是否先更新软件包索引，应由用户结合自己的系统维护策略单独决定。
 
 > [!CAUTION]
 > 4K 视频解码和批量抽帧会明显占用 CPU。作者在 Ryzen 5 5600H 上测试 4K 素材时，抽帧阶段会长时间达到 100% CPU 利用率。当前建议优先上传低于 4K 的视频，或先自行生成较低分辨率的代理文件。该问题已知，正在尝试把流程改为「预压缩/转码 → 精炼为短 clip → 再抽帧」，以降低本机性能压力。
