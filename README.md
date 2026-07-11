@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/gamechicks-banner.png" alt="GameChicks — Write the rules" width="100%">
+</p>
+
 # gamechicks-cover
 
 为 B 站及全平台数码内容创作者准备的封面生成 Skill。它把视频稿件、产品图、实拍素材和创作判断整理成可追溯的封面工作流，适用于数码评测、摄影摄像器材、手机影像、创作工具、市场观察、校园技术项目、幕后制作、社团活动、发布会与 PV。
@@ -6,12 +10,26 @@
 
 > 面向 B 站横版封面，也同时提供独立设计的竖版，方便分发到抖音、小红书、视频号、YouTube Shorts、Instagram Reels 等信息流场景。
 
+> [!IMPORTANT]
+> 这是项目的第一个公开 Release。不同设备、系统、Agent 和图像模型组合尚未完整覆盖，非作者本机环境可能出现兼容性问题。欢迎在 [Issues](https://github.com/GameChicks/gamechicks-cover/issues) 中提交复现步骤、输入类型、运行环境和生成结果。
+
+> [!WARNING]
+> 作者在新版 ChatGPT Work（新版桌面端）搭配 5.6 模型时观察到：模型可能无法稳定理解 Skill 中的部分强限制，例如忽略分别生成 `4:3` 与 `3:4` 的要求，转而输出 `16:9`。目前尚无法溯源，暂按模型自身兼容性问题记录。使用该组合时请务必检查最终尺寸与比例，不合格时定向重跑。
+
 ## 你会得到什么
 
 - 一份封面方案：明确内容钩子、封面路线、版式、取色、禁忌项与取舍理由。
 - 四份可复用 prompt sidecar：`4:3` 与 `3:4` 各有一份底图 prompt 和成稿 prompt。
 - 四张独立画面：`4:3` / `3:4` 的无最终标题底图与带标题成稿各一张。
 - 一份生成记录：说明使用了哪些素材、底图到成稿的引用关系、质检结果与需要重跑的原因。
+
+## 例图展示
+
+下面是 `3:4` 竖版与 `4:3` 横版的实测汇总。两个画幅会分别排版，不是把同一张封面机械裁切。
+
+| `3:4` 竖向设计 | `4:3` 横向设计 |
+| --- | --- |
+| <img src="assets/showcase-3x4.jpg" alt="GameChicks 3:4 竖向封面实测" width="430"> | <img src="assets/showcase-4x3.jpg" alt="GameChicks 4:3 横向封面实测" width="560"> |
 
 ## 技术原理
 
@@ -43,14 +61,35 @@
 
 ## 工作流程
 
-```mermaid
-flowchart LR
-  A[稿件与素材] --> B[提炼对象、判断与点击钩子]
-  B --> C[选择封面路线与产品保真策略]
-  C --> D[分别设计 4:3 与 3:4 底图]
-  D --> E[以底图为参考生成整图成稿]
-  E --> F[视觉质检、记录与定向重跑]
+![GameChicks Cover Skill 工作流程：读取稿件、提炼钩子、抽帧、双比例底图、融合成稿、质检重跑](assets/workflow-image2.png)
+
+流程图由 image2 生成。实际执行时，`4:3` 与 `3:4` 会分别规划；底图与成稿也会分两阶段生成，以便保留成功部分并只重跑失败项。
+
+## 运行依赖
+
+### FFmpeg：视频抽帧所需
+
+[FFmpeg](https://ffmpeg.org/download.html) 是一套开源音视频处理工具。本 Skill 使用 `ffprobe` 读取视频时长、分辨率等信息，并使用 `ffmpeg` 解码视频、抽取候选帧；如果只提供图片而不提供视频，可以不使用抽帧流程。
+
+安装后请确认 `ffmpeg` 与 `ffprobe` 已加入系统 `PATH`：
+
+```bash
+ffmpeg -version
+ffprobe -version
 ```
+
+常见安装方式：
+
+- Windows：从 [FFmpeg 官方下载页](https://ffmpeg.org/download.html) 进入 Windows builds，解压后将 `bin` 目录加入 `PATH`。
+- macOS：使用 Homebrew 执行 `brew install ffmpeg`。
+- Ubuntu / Debian：执行 `sudo apt update && sudo apt install ffmpeg`。
+
+> [!CAUTION]
+> 4K 视频解码和批量抽帧会明显占用 CPU。作者在 Ryzen 5 5600H 上测试 4K 素材时，抽帧阶段会长时间达到 100% CPU 利用率。当前建议优先上传低于 4K 的视频，或先自行生成较低分辨率的代理文件。该问题已知，正在尝试把流程改为「预压缩/转码 → 精炼为短 clip → 再抽帧」，以降低本机性能压力。
+
+### 图像生成能力
+
+需要在具备图像生成或图生图能力的 Agent 中运行。当前流程会使用真实产品图、视频帧和前一阶段底图作为参考，因此仅有文本能力的环境无法完成最终四张图片的交付。
 
 ## 安装
 
@@ -91,6 +130,14 @@ git clone https://github.com/GameChicks/gamechicks-cover.git "$HOME\.codex\skill
 
 Skill 会在当前项目的 `runs/<timestamp>-<slug>/` 目录中归档方案、prompt、图片与生成记录。该目录默认不应提交到 Git。
 
+## 当前已知问题
+
+- 产品保真仍受图像模型能力影响，尤其是镜头、按键、屏幕、接口、Logo、型号字样和机械结构；关键产品必须提供多角度高清参考。
+- 图像模型可能对产品和视频帧进行过度锐化，出现 HDR 边缘、塑料感、纹理过密或商业渲染感。Skill 已加入反过锐约束，但仍可能需要定向重跑。
+- 中文标题可能出现错字、漏字或奇怪笔画；连续失败时应缩短标题、减少层级，不应把错误文字版本作为完成品。
+- `4:3` 与 `3:4` 偶尔会被模型错误输出为其他比例，尤其需要留意上方提到的新版 ChatGPT Work + 5.6 模型组合。
+- 本版本是第一次公开 Release，尚未覆盖所有操作系统、硬件、视频编码和 Agent 环境。请通过 [Issues](https://github.com/GameChicks/gamechicks-cover/issues) 提交问题，越完整的复现信息越容易修复。
+
 ## 目录结构
 
 ```text
@@ -99,6 +146,7 @@ agents/openai.yaml               Codex 展示与默认触发提示
 references/agent-native-flow.md  Agent 自主执行 SOP
 references/cover-rules.md        视觉规则、提示词骨架与质检项
 references/high-design-mode.md   高设计感项目的边界与可复用结构
+assets/                          Banner、工作流程图与例图
 NOTICE                           素材与商标说明、致谢
 ```
 
@@ -111,6 +159,11 @@ NOTICE                           素材与商标说明、致谢
 ## 权利说明
 
 仓库代码与文档采用 MIT License。运行时使用的品牌 Logo、产品图、视频帧、人物和其他素材应由使用者确保拥有必要权利；它们不随本仓库提供，也不代表任何品牌合作或背书。详见 [NOTICE](NOTICE)。
+
+## Contributors
+
+- [GameChicks](https://github.com/GameChicks)：项目作者、规则设计与实测。
+- **Codex（OpenAI）**：开源主页文档协作与 image2 工作流程图生成。
 
 ## License
 

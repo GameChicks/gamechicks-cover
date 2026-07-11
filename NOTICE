@@ -6,6 +6,10 @@ Product photos, video frames, logos, screenshots, people, and brand materials us
 
 Using a logo or product image in a generated cover is for identification and editorial context only. It does not imply sponsorship, partnership, or endorsement.
 
+## Documentation images
+
+The banner and showcase images under `assets/` are provided by GameChicks for this project's documentation and demonstration. Product names, logos, and other trademarks visible in those images remain the property of their respective rights holders. The workflow infographic was generated with OpenAI's image-generation tooling for this repository.
+
 ## Reference and inspiration
 
 This project credits [oil-cover](https://github.com/oil-oil/oil-cover) by [@oil-oil](https://github.com/oil-oil) for the inspiration and the engineering approach that informed its skill-oriented structure.
